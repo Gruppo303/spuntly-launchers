@@ -70,11 +70,9 @@ jobs:
             dotnet publish src/Spuntly.CommandPalette -c Release -r win-$arch -o pub-$arch
             rm -f pub-$arch/*.pdb
             python3 packaging/make-msix.py --publish pub-$arch --arch $arch --version ${{ steps.v.outputs.version }} \
-              --makemsix ~/makemsix/bin/makemsix --out out ${STORE_NAME:+--store-name "$STORE_NAME"}
+              --makemsix ~/makemsix/bin/makemsix --out out
           done
           ls -la out
-        env:
-          STORE_NAME: ${{ vars.STORE_NAME }}
 
       - name: Smoke test program
         run: dotnet publish tests/WindowsSmoke -c Release -o out/smoke

@@ -2,7 +2,7 @@
 """Builds the MSIX of «Spuntly for Command Palette» on Linux (no Windows needed).
 
     python3 packaging/make-msix.py --publish <dotnet publish folder> --arch x64 \
-        --version 1.0.0 --makemsix <path to makemsix> --out <folder> [--store-name NAME]
+        --version 1.0.0 --makemsix <path to makemsix> --out <folder> [--store-name NAME]  (default: the name reserved in Partner Center)
 
 The package is not signed: the Microsoft Store signs it. Identity values come
 from Partner Center › the product › Product identity (public data, not secrets).
@@ -19,7 +19,8 @@ from xml.etree import ElementTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 PUBLISHER = 'CN=03FEB8CA-61F2-4625-B0A1-6DD0AD8FE0C5'
 PUBLISHER_DISPLAY_NAME = 'Federico Pezzin'
-TEST_NAME = 'Gruppo303.SpuntlyCommandPalette.Test'
+# Package/Identity/Name reserved in Partner Center (Store ID 9PP29J7P5DH3).
+STORE_NAME = 'FedericoPezzin.SpuntlyforCommandPalette'
 DISPLAY_NAME = 'Spuntly for Command Palette'
 NEEDED = ['SpuntlyCommandPalette.exe', 'Microsoft.CommandPalette.Extensions.dll', 'Assets/Spuntly.png',
           'Assets/StoreLogo.png', 'Assets/Square44x44Logo.png', 'Assets/Square150x150Logo.png', 'Assets/Wide310x150Logo.png']
@@ -51,7 +52,7 @@ def main() -> None:
     p.add_argument('--version', required=True)
     p.add_argument('--makemsix', required=True)
     p.add_argument('--out', required=True)
-    p.add_argument('--store-name', default=TEST_NAME)
+    p.add_argument('--store-name', default=STORE_NAME)
     a = p.parse_args()
 
     for f in NEEDED:

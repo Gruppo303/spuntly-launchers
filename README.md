@@ -9,6 +9,13 @@ many Windows users already live in:
 [Spuntly](https://spuntly.com/?ref=github-launchers) is a free Windows app for quick notes,
 desktop sticky notes and reminders. These integrations need Spuntly on the same PC.
 
+## Install
+
+- **PowerToys Command Palette:** install *Spuntly for Command Palette* from the Microsoft Store (Store ID `9PP29J7P5DH3`, link live after the first certification).
+- **Flow Launcher:** type `pm install Spuntly` once the plugin is in the Flow Launcher plugin store, or unzip the release's `Flow.Launcher.Plugin.Spuntly.zip` into `%APPDATA%\FlowLauncher\Plugins`.
+
+Both need [Spuntly](https://spuntly.com/?ref=github), the free notes app for Windows.
+
 ## What they do
 
 | | Flow Launcher | Command Palette |
