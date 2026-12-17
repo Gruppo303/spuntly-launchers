@@ -1,0 +1,139 @@
+name: build
+
+# Builds and tests both launcher integrations; on a tag vX.Y.Z also publishes
+# the GitHub release that Flow Launcher's plugin store downloads.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  MAKEMSIX_SDK_COMMIT: 25a65f5c1690930813bcc10cdf1d59fa865f2bb1
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Version from plugin.json
+        id: v
+        run: |
+          v=$(python3 -c "import json;print(json.load(open('src/Flow.Launcher.Plugin.Spuntly/plugin.json'))['Version'])")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF#refs/tags/v}" != "$v" ]]; then
+            echo "tag ${GITHUB_REF#refs/tags/} does not match plugin.json $v"; exit 1
+          fi
+
+      - name: Unit tests (shared core)
+        run: dotnet test tests/Spuntly.Launchers.Tests -c Release
+
+      - name: Flow Launcher plugin
+        run: |
+          dotnet build src/Flow.Launcher.Plugin.Spuntly -c Release
+          mkdir -p out
+          (cd src/Flow.Launcher.Plugin.Spuntly/bin/Release && zip -r -X ../../../../out/Flow.Launcher.Plugin.Spuntly.zip .)
+          unzip -l out/Flow.Launcher.Plugin.Spuntly.zip
+
+      - name: makemsix (cached)
+        id: mm
+        uses: actions/cache@v4
+        with:
+          path: ~/makemsix
+          key: makemsix-${{ env.MAKEMSIX_SDK_COMMIT }}-ubuntu-24.04
+
+      - name: Build makemsix
+        if: steps.mm.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get install -y -q libicu-dev clang
+          bash packaging/build-makemsix.sh ~/makemsix
+
+      - name: Command Palette extension
+        run: |
+          sudo apt-get install -y -q libicu-dev
+          for arch in x64 arm64; do
+            dotnet publish src/Spuntly.CommandPalette -c Release -r win-$arch -o pub-$arch
+            rm -f pub-$arch/*.pdb
+            python3 packaging/make-msix.py --publish pub-$arch --arch $arch --version ${{ steps.v.outputs.version }} \
+              --makemsix ~/makemsix/bin/makemsix --out out ${STORE_NAME:+--store-name "$STORE_NAME"}
+          done
+          ls -la out
+        env:
+          STORE_NAME: ${{ vars.STORE_NAME }}
+
+      - name: Smoke test program
+        run: dotnet publish tests/WindowsSmoke -c Release -o out/smoke
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out
+          path: out/
+          retention-days: 14
+
+  windows:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: out
+          path: out
+
+      - name: Flow Launcher plugin with the real Flow.Launcher.Plugin.dll
+        shell: pwsh
+        run: |
+          Expand-Archive out/Flow.Launcher.Plugin.Spuntly.zip -DestinationPath plugin
+          ./out/smoke/WindowsSmoke.exe flow (Resolve-Path plugin)
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Command Palette extension through COM, as Command Palette starts it
+        shell: pwsh
+        run: |
+          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1
+          $msix = Get-ChildItem out -Filter '*_x64.msix' | Select-Object -First 1
+          Copy-Item $msix.FullName layout.zip
+          Expand-Archive layout.zip -DestinationPath layout
+          Remove-Item layout/AppxBlockMap.xml, 'layout/[Content_Types].xml' -ErrorAction SilentlyContinue
+          Add-AppxPackage -Register (Resolve-Path layout/AppxManifest.xml)
+          Get-AppxPackage *SpuntlyCommandPalette* | Format-List Name, Version, InstallLocation
+          ./out/smoke/WindowsSmoke.exe cmdpal
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: out
+          path: out
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF#refs/tags/}" --repo "$GITHUB_REPOSITORY" --title "${GITHUB_REF#refs/tags/}" \
+            --notes "Flow Launcher plugin and Command Palette extension for Spuntly. See README." \
+            out/Flow.Launcher.Plugin.Spuntly.zip out/*.msix

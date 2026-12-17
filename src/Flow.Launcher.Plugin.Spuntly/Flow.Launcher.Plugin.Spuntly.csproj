@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Flow.Launcher.Plugin.Spuntly</AssemblyName>
+    <RootNamespace>Flow.Launcher.Plugin.Spuntly</RootNamespace>
+    <Version>1.0.0</Version>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Spuntly.Launchers.Core/*.cs" Link="Core/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Flow Launcher loads its own copy: the plugin folder must not carry one.
+         Referenced as a plain DLL so the plugin needs no Windows SDK projection
+         (25 MB that Flow Launcher already has). -->
+    <PackageReference Include="Flow.Launcher.Plugin" Version="5.3.2" ExcludeAssets="all" GeneratePathProperty="true" />
+    <Reference Include="Flow.Launcher.Plugin">
+      <HintPath>$(PkgFlow_Launcher_Plugin)/lib/net9.0-windows10.0.19041/Flow.Launcher.Plugin.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Images/*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://www.flowlauncher.com/schemas/plugin.schema.json",
+  "ID": "2638b3ea-73b2-4e3c-ba54-deec70730804",
+  "ActionKeyword": "sp",
+  "Name": "Spuntly",
+  "Description": "Create notes and search your Spuntly notes",
+  "Author": "Gruppo303",
+  "Version": "1.0.0",
+  "Language": "csharp",
+  "Website": "https://spuntly.com/?ref=flowlauncher",
+  "IcoPath": "Images\\spuntly.png",
+  "ExecuteFileName": "Flow.Launcher.Plugin.Spuntly.dll"
+}
