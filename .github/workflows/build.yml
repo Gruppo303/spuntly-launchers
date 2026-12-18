@@ -147,5 +147,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF#refs/tags/}" --repo "$GITHUB_REPOSITORY" --title "${GITHUB_REF#refs/tags/}" \
-            --notes "Flow Launcher plugin and Command Palette extension for Spuntly. See README." \
+            --notes "Flow Launcher plugin (zip) and Command Palette extension for Spuntly. The .msix files are unsigned and only for the Microsoft Store submission: install the extension from the Store. See README." \
             out/Flow.Launcher.Plugin.Spuntly.zip out/*.msix
