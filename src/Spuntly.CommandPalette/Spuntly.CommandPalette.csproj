@@ -38,4 +38,10 @@
   <ItemGroup>
     <Content Include="Assets/*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- COM builds the cross-process proxy for IExtension from the SDK's winmd (the package
+       copies it to the output): keep it a real file next to the exe, and so in the MSIX,
+       instead of leaving it out of the publish folder. -->
+  <Target Name="KeepWinmdBesideExe" AfterTargets="Publish">
+    <Copy SourceFiles="@(None)" Condition="'%(Extension)' == '.winmd'" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

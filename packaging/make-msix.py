@@ -22,7 +22,7 @@ PUBLISHER_DISPLAY_NAME = 'Federico Pezzin'
 # Package/Identity/Name reserved in Partner Center (Store ID 9PP29J7P5DH3).
 STORE_NAME = 'FedericoPezzin.SpuntlyforCommandPalette'
 DISPLAY_NAME = 'Spuntly for Command Palette'
-NEEDED = ['SpuntlyCommandPalette.exe', 'Microsoft.CommandPalette.Extensions.dll', 'Assets/Spuntly.png',
+NEEDED = ['SpuntlyCommandPalette.exe', 'Microsoft.CommandPalette.Extensions.dll', 'Microsoft.CommandPalette.Extensions.winmd', 'Assets/Spuntly.png',
           'Assets/StoreLogo.png', 'Assets/Square44x44Logo.png', 'Assets/Square150x150Logo.png', 'Assets/Wide310x150Logo.png']
 
 
