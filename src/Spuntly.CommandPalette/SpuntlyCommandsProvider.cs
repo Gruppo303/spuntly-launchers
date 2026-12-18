@@ -65,6 +65,7 @@ internal sealed partial class SaveInSpuntlyFallback : FallbackCommandItem
     {
         _save = save;
         Icon = Icons.Spuntly;
+        _save.Name = "";
         Title = "";
         Subtitle = "";
     }
@@ -75,10 +76,14 @@ internal sealed partial class SaveInSpuntlyFallback : FallbackCommandItem
         _save.Text = text;
         if (text.Length == 0)
         {
+            // An item with no title takes its command's name: clear both, or the
+            // fallback would show «New note» with nothing typed.
+            _save.Name = "";
             Title = "";
             Subtitle = "";
             return;
         }
+        _save.Name = Texts.T("newNote");
         Title = Texts.T("saveInSpuntly", Planner.OneLine(text, 120));
         Subtitle = Install.Find() is null ? Texts.T("getSpuntly") : Texts.T("newNoteWithSub");
     }

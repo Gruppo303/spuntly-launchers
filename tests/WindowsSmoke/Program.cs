@@ -338,7 +338,7 @@ internal static class Program
                 Check(res.Kind == Microsoft.CommandPalette.Extensions.CommandResultKind.Dismiss, "fallback closes the palette");
                 Check(await Opened("spuntly://new?text=compra%20il%20latte"), "fallback sends the text to Spuntly");
                 fb.FallbackHandler.UpdateQuery("");
-                Check(fb.Title == "", "fallback hides with an empty query");
+                Check(fb.Title == "", $"fallback hides with an empty query (title «{fb.Title}»)");
             }
 
             var page = top[0].Command as Microsoft.CommandPalette.Extensions.IDynamicListPage;
