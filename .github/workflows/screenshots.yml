@@ -1,27 +1,32 @@
 name: screenshots
 
 # Real screenshots of the Command Palette extension (for the Store listing),
-# taken on a Windows runner from the latest release's MSIX.
+# taken on a Windows runner from the latest release's MSIX, after each green
+# build of main (which publishes a release when the version changes).
 on:
-  push:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
     branches: [main]
-    paths: ['tests/Screenshots/**', '.github/workflows/screenshots.yml']
 
 permissions:
   contents: read
 
 jobs:
   shots:
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
       # The repository uses SHA-256 object names, which actions/checkout@v4 cannot fetch.
       - name: Checkout
         shell: bash
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
-          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git fetch -q --depth 1 origin "${HEAD_SHA}"
           git checkout -q FETCH_HEAD
       - name: Latest release MSIX
         shell: bash

@@ -40,8 +40,10 @@ public static class Install
         return null;
     }
 
-    /// <summary>Windows: asks the shell which program opens the scheme. Works for
-    /// the installer version (registry) and the Microsoft Store version (package).</summary>
+    /// <summary>Windows: asks the shell which program opens the scheme. The installer
+    /// version answers with an executable; the Microsoft Store version has none (the
+    /// shell gives ERROR_NO_ASSOCIATION) but answers with an «AppX…» ProgID, as seen
+    /// on Windows with Spuntly 0.3.25 from the Store (screenshots workflow, 18/12/2026).</summary>
     public static bool HasHandler(string scheme)
     {
         if (!OperatingSystem.IsWindows())
@@ -50,15 +52,25 @@ public static class Install
         }
         try
         {
-            uint size = 1024;
-            var sb = new StringBuilder((int)size);
-            var hr = AssocQueryStringW(AssocfIsProtocol | AssocfNoTruncate, AssocstrExecutable, scheme, null, sb, ref size);
-            return hr == 0 && sb.Length > 0;
+            var exe = Query(AssocstrExecutable, scheme);
+            if (exe.Length > 0)
+            {
+                return true;
+            }
+            return Query(AssocstrProgId, scheme).StartsWith("AppX", StringComparison.OrdinalIgnoreCase);
         }
         catch (Exception)
         {
             return false;
         }
+    }
+
+    private static string Query(int what, string scheme)
+    {
+        uint size = 1024;
+        var sb = new StringBuilder((int)size);
+        var hr = AssocQueryStringW(AssocfIsProtocol | AssocfNoTruncate, what, scheme, null, sb, ref size);
+        return hr == 0 ? sb.ToString() : "";
     }
 
     /// <summary>Opens a link with the program Windows assigns to it.</summary>
@@ -70,6 +82,7 @@ public static class Install
     private const uint AssocfNoTruncate = 0x00000020;
     private const uint AssocfIsProtocol = 0x00001000;
     private const int AssocstrExecutable = 2;
+    private const int AssocstrProgId = 20;
 
     [DllImport("shlwapi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern int AssocQueryStringW(uint flags, int str, string pszAssoc, string? pszExtra, StringBuilder pszOut, ref uint pcchOut);

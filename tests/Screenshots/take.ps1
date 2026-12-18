@@ -60,6 +60,7 @@ Start-Sleep 40
 Get-Process | Where-Object { $_.ProcessName -like '*CmdPal*' -or $_.ProcessName -like 'PowerToys*' } | Format-Table ProcessName, Id
 
 Get-Process PowerToys.Settings -ErrorAction SilentlyContinue | Stop-Process -Force
+(New-Object -ComObject Shell.Application).MinimizeAll()
 Start-Sleep 3
 Shot '00-desktop'
 Palette
@@ -76,3 +77,4 @@ Start-Sleep 2
 Palette
 TypeText 'call Mark tomorrow at 9'
 Shot '04-save-in-spuntly'
+exit 0

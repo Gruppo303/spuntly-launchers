@@ -5,7 +5,7 @@
   "Name": "Spuntly",
   "Description": "Create notes and search your Spuntly notes",
   "Author": "Gruppo303",
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "Language": "csharp",
   "Website": "https://spuntly.com/?ref=flowlauncher",
   "IcoPath": "Images\\spuntly.png",
