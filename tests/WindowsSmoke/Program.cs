@@ -83,12 +83,15 @@ internal static class Program
         File.Delete(LinksFile);
     }
 
-    /// <summary>Waits until the recorder has written <paramref name="link"/>.</summary>
+    /// <summary>Waits until the recorder has written <paramref name="link"/>. Windows hands the
+    /// handler «spuntly://new/?text=…» for «spuntly://new?text=…» (it adds the slash before the
+    /// query); Spuntly reads both the same way (cli.rs, test deep_links), so both count.</summary>
     internal static async Task<bool> Opened(string link)
     {
+        static string Same(string l) => l.Trim().Replace("/?", "?");
         for (var i = 0; i < 50; i++)
         {
-            if (File.Exists(LinksFile) && File.ReadAllLines(LinksFile).Any(l => l.Trim() == link))
+            if (File.Exists(LinksFile) && File.ReadAllLines(LinksFile).Any(l => Same(l) == Same(link)))
             {
                 return true;
             }
