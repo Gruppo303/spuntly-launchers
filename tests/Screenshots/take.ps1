@@ -33,7 +33,7 @@ function Palette {
   [Keys2]::Chord(0x5B, 0x12, 0x20)
   Start-Sleep 4
 }
-function Type([string]$text) {
+function TypeText([string]$text) {
   [System.Windows.Forms.SendKeys]::SendWait($text)
   Start-Sleep 3
 }
@@ -57,10 +57,12 @@ Start-Process $pt
 Start-Sleep 40
 Get-Process | Where-Object { $_.ProcessName -like '*CmdPal*' -or $_.ProcessName -like 'PowerToys*' } | Format-Table ProcessName, Id
 
+Get-Process PowerToys.Settings -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep 3
 Shot '00-desktop'
 Palette
 Shot '01-palette'
-Type 'Spuntly'
+TypeText 'Spuntly'
 Shot '02-spuntly-commands'
 [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
 Start-Sleep 3
@@ -70,5 +72,5 @@ Start-Sleep 2
 [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
 Start-Sleep 2
 Palette
-Type 'call Mark tomorrow at 9'
+TypeText 'call Mark tomorrow at 9'
 Shot '04-save-in-spuntly'
