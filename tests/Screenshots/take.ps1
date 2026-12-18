@@ -51,6 +51,8 @@ Expand-Archive layout.zip -DestinationPath layout
 Remove-Item layout/AppxBlockMap.xml, 'layout/[Content_Types].xml' -ErrorAction SilentlyContinue
 Add-AppxPackage -Register (Resolve-Path layout/AppxManifest.xml)
 
+& (Join-Path $PSScriptRoot 'diag.ps1')
+
 $pt = @("$env:ProgramFiles\PowerToys\PowerToys.exe", "$env:LOCALAPPDATA\PowerToys\PowerToys.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 Write-Host "PowerToys: $pt"
 Start-Process $pt
