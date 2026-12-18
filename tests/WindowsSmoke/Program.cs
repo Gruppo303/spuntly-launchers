@@ -1,7 +1,7 @@
 // Windows smoke test, run by .github/workflows/build.yml on a Windows machine.
 //
 //   WindowsSmoke record <link>             (used as the spuntly:// handler)
-//   WindowsSmoke flow <plugin folder>      Flow Launcher plugin, real global::Flow.Launcher.Plugin.dll
+//   WindowsSmoke flow <plugin folder>      Flow Launcher plugin, real Flow.Launcher.Plugin.dll
 //   WindowsSmoke cmdpal                    Command Palette extension, installed package, real COM
 //
 // Both run against a fake Spuntly local API (127.0.0.1:47399) and a fake
@@ -155,11 +155,11 @@ internal static class Program
         {
             Console.WriteLine("Flow Launcher plugin");
             var json = File.ReadAllText(Path.Combine(folder, "plugin.json"));
-            var asm = Assembly.LoadFrom(Path.Combine(folder, "global::Flow.Launcher.Plugin.Spuntly.dll"));
-            var mainType = asm.GetType("global::Flow.Launcher.Plugin.Spuntly.Main", throwOnError: true)!;
-            var settingsType = asm.GetType("global::Flow.Launcher.Plugin.Spuntly.Settings", throwOnError: true)!;
-            Check(json.Contains("\"ExecuteFileName\": \"global::Flow.Launcher.Plugin.Spuntly.dll\""), "plugin.json points to the dll");
-            Check(!File.Exists(Path.Combine(folder, "global::Flow.Launcher.Plugin.dll")), "the plugin does not carry its own global::Flow.Launcher.Plugin.dll");
+            var asm = Assembly.LoadFrom(Path.Combine(folder, "Flow.Launcher.Plugin.Spuntly.dll"));
+            var mainType = asm.GetType("Flow.Launcher.Plugin.Spuntly.Main", throwOnError: true)!;
+            var settingsType = asm.GetType("Flow.Launcher.Plugin.Spuntly.Settings", throwOnError: true)!;
+            Check(json.Contains("\"ExecuteFileName\": \"Flow.Launcher.Plugin.Spuntly.dll\""), "plugin.json points to the dll");
+            Check(!File.Exists(Path.Combine(folder, "Flow.Launcher.Plugin.dll")), "the plugin does not carry its own Flow.Launcher.Plugin.dll");
 
             foreach (var (token, expectNote) in new[] { (Token, true), ("wrong-token", false), ("", false) })
             {
