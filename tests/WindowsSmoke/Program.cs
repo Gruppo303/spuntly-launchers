@@ -291,7 +291,6 @@ internal static class Program
     internal static class CmdPal
     {
         private static readonly Guid Clsid = new("30CC530B-17FE-4F7E-92A7-6D24C99218A5");
-        private static readonly Guid IidIInspectable = new("AF86E2E0-B12D-4c6a-9C5A-D7AA65101E90");
 
         [DllImport("ole32.dll")]
         private static extern int CoCreateInstance(in Guid clsid, IntPtr outer, uint ctx, in Guid iid, out IntPtr ppv);
@@ -305,7 +304,9 @@ internal static class Program
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, "settings.json"), $$"""{"port":"{{Port}}","token":"{{Token}}"}""");
 
-            var hr = CoCreateInstance(Clsid, IntPtr.Zero, 4 /* CLSCTX_LOCAL_SERVER */, IidIInspectable, out var ptr);
+            // Same call as Command Palette (ExtensionWrapper): ask directly for IExtension.
+            var iid = typeof(Microsoft.CommandPalette.Extensions.IExtension).GUID;
+            var hr = CoCreateInstance(Clsid, IntPtr.Zero, 4 /* CLSCTX_LOCAL_SERVER */, iid, out var ptr);
             Check(hr == 0, $"COM activation of the installed extension (hr=0x{hr:X8})");
             if (hr != 0)
             {
