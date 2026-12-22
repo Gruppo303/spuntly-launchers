@@ -11,7 +11,7 @@ desktop sticky notes and reminders. These integrations need Spuntly on the same 
 
 ## Install
 
-- **PowerToys Command Palette:** install *Spuntly for Command Palette* from the Microsoft Store (Store ID `9PP29J7P5DH3`, link live after the first certification).
+- **PowerToys Command Palette:** install [*Spuntly for Command Palette* from the Microsoft Store](https://apps.microsoft.com/detail/9PP29J7P5DH3?cid=github) (or `winget install 9PP29J7P5DH3`).
 - **Flow Launcher:** type `pm install Spuntly` once the plugin is in the Flow Launcher plugin store, or unzip the release's `Flow.Launcher.Plugin.Spuntly.zip` into `%APPDATA%\FlowLauncher\Plugins`.
 
 Both need [Spuntly](https://spuntly.com/?ref=github), the free notes app for Windows.
